@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>הזמנת עיצוב פלייר / עבודה גרפית 🎨</title>
+    <!-- טעינת Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- טעינת פונט Heebo מ-Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            cream: '#F5F1E8',
+                            bordeaux: '#661812',
+                            bordeauxLight: '#7A211A',
+                            olive: '#65715B',
+                            oliveDark: '#535D4A',
+                            terracotta: '#C58B73',
+                            terracottaLight: '#F6ECE7',
+                        },
+                        surface: '#F5F1E8',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Heebo', sans-serif;
+            background-color: #F5F1E8;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(197, 139, 115, 0.14) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(101, 113, 91, 0.10) 0px, transparent 50%);
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* אנימציות מעבר בין שלבים */
+        .step-panel {
+            display: none;
+            animation: fadeSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .step-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* עיצוב כרטיסיות בחירה (Checkboxes / Pills) */
+        .choice-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .choice-card:active {
+            transform: scale(0.98);
+        }
+        input:checked + .choice-card {
+            border-color: #65715B;
+            background-color: #F2F4F0;
+            box-shadow: 0 4px 14px -3px rgba(101, 113, 91, 0.22);
+        }
+        input:checked + .choice-card .check-badge {
+            background-color: #65715B;
+            border-color: #65715B;
+            color: #F5F1E8;
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        /* אנימציה לפתיחת תיבת מידות הדפסה / אחר */
+        .expandable {
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: max-height 0.35s ease, opacity 0.3s ease, margin 0.3s ease;
+        }
+        .expandable.open {
+            max-height: 200px;
+            opacity: 1;
+            margin-top: 0.75rem;
+        }
+
+        /* ספינר טעינה */
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.35);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            width: 1.25rem;
+            height: 1.25rem;
+            animation: spin 0.7s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* הדגשת שדה שגוי */
+        .input-error {
+            border-color: #ef4444 !important;
+            background-color: #fef2f2 !important;
+        }
+        
+        /* עיצוב אזור גרירת קבצים */
+        .dropzone.dragover {
+            border-color: #C58B73;
+            background-color: #FAF6F3;
+            transform: scale(1.01);
+        }
+    </style>
+</head>
+<body class="text-[#3A2824] antialiased py-6 px-3 sm:py-10 sm:px-6 flex flex-col items-center">
+
+    <!-- מעטפת ראשית בסגנון אפליקציה נקייה -->
+    <div class="w-full max-w-2xl">
+        
+        <!-- כותרת ופתיח עם לוגו המעצבת -->
+        <header class="text-center mb-6 px-2">
+            <!-- לוגו המעצבת (YS Graphic designer) -->
+            <div class="flex justify-center mb-4">
+                <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-[1.75rem] bg-[#661812] shadow-[0_12px_28px_-8px_rgba(102,24,18,0.35)] border-2 border-[#C58B73]/30 flex flex-col items-center justify-center p-2 overflow-hidden">
+                    <img src="logos/designer-logo.png" alt="YS Graphic designer" class="w-full h-full object-contain"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="hidden flex-col items-center justify-center text-[#F5F1E8] select-none leading-none">
+                        <span class="font-extrabold text-3xl sm:text-4xl tracking-tight" style="font-family: 'Heebo', sans-serif;">YS</span>
+                        <span class="text-[9px] sm:text-[10px] tracking-widest opacity-90 mt-1 font-light">Graphic designer</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="inline-flex items-center gap-2 bg-white/80 backdrop-blur border border-[#C58B73]/35 text-[#661812] text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-sm mb-3">
+                <span class="w-2 h-2 rounded-full bg-[#C58B73] animate-pulse"></span>
+                טופס בקשה מהיר לעיצוב
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#661812] tracking-tight mb-3">
+                הזמנת עיצוב פלייר / עבודה גרפית 🎨
+            </h1>
+            <p class="text-sm sm:text-base text-[#5C4641] leading-relaxed max-w-xl mx-auto">
+                היי! כדי שנוכל להוציא את המודעה המדויקת והיפה ביותר במינימום פינג-פונג, אשמח שתמלאו את הפרטים כאן.
+                <br>
+                שדות המסומנים בכוכבית (<span class="text-[#C58B73] font-bold">*</span>) הם חובה.
+            </p>
+            <div class="mt-3 inline-flex items-center gap-2 bg-[#F6ECE7] border border-[#C58B73]/40 text-[#661812] text-xs sm:text-sm font-medium px-4 py-2 rounded-2xl">
+                <svg class="w-4 h-4 shrink-0 text-[#C58B73]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                בבקשה לשלוח לי לפחות שבוע מראש! לא ברגע האחרון!
+            </div>
+        </header>
+
+        <!-- כרטיסיית הטופס המרכזית -->
+        <main class="bg-[#FFFEFC] rounded-[2rem] shadow-[0_20px_50px_-15px_rgba(102,24,18,0.09)] border border-[#E7DEC8] overflow-hidden">
+            
+            <!-- סרגל התקדמות עליון (מוסתר במסך סיום) -->
+            <div id="progressHeader" class="bg-[#FAF7F2] border-b border-[#EAE2D3] px-6 py-5 sm:px-8">
+                <div class="flex items-center justify-between text-xs font-semibold text-[#7A6660] mb-2.5">
+                    <span id="stepTitleDisplay" class="text-[#661812] font-bold text-sm">חלק 1: שם ופורמט</span>
+                    <span id="stepCounter">שלב 1 מתוך 4</span>
+                </div>
+                <div class="w-full h-2.5 bg-[#E7DEC8] rounded-full overflow-hidden">
+                    <div id="progressBar" class="h-full bg-gradient-to-l from-[#C58B73] to-[#65715B] rounded-full transition-all duration-500 ease-out" style="width: 25%;"></div>
+                </div>
+                <!-- נקודות שלבים לניווט ויזואלי -->
+                <div class="flex justify-between mt-3 px-0.5">
+                    <div class="step-dot flex items-center gap-1.5 text-[11px] font-medium text-[#661812]" data-step="1">
+                        <span class="w-5 h-5 rounded-full bg-[#65715B] text-[#F5F1E8] flex items-center justify-center text-[10px] font-bold">1</span>
+                        <span class="hidden sm:inline">שם ופורמט</span>
+                    </div>
+                    <div class="step-dot flex items-center gap-1.5 text-[11px] font-medium text-[#9A8A84]" data-step="2">
+                        <span class="w-5 h-5 rounded-full bg-[#E7DEC8] text-[#7A6660] flex items-center justify-center text-[10px] font-bold">2</span>
+                        <span class="hidden sm:inline">טקסט המודעה</span>
+                    </div>
+                    <div class="step-dot flex items-center gap-1.5 text-[11px] font-medium text-[#9A8A84]" data-step="3">
+                        <span class="w-5 h-5 rounded-full bg-[#E7DEC8] text-[#7A6660] flex items-center justify-center text-[10px] font-bold">3</span>
+                        <span class="hidden sm:inline">מועד ומיקום</span>
+                    </div>
+                    <div class="step-dot flex items-center gap-1.5 text-[11px] font-medium text-[#9A8A84]" data-step="4">
+                        <span class="w-5 h-5 rounded-full bg-[#E7DEC8] text-[#7A6660] flex items-center justify-center text-[10px] font-bold">4</span>
+                        <span class="hidden sm:inline">לוגואים והשראה</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- אזור התוכן של הטופס -->
+            <form id="designForm" novalidate class="p-6 sm:p-8">
+
+                <!-- ==================== חלק 1: שם ופורמט ==================== -->
+                <section class="step-panel active" data-step="1">
+                    <div class="space-y-5">
+                        <!-- שם מלא -->
+                        <div>
+                            <label for="fullName" class="block text-sm font-bold text-slate-800 mb-1.5">
+                                שם מלא <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text" id="fullName" name="fullName" required
+                                placeholder="איך קוראים לך?"
+                                class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 focus:bg-white transition">
+                            <p class="error-msg hidden text-xs text-rose-500 mt-1.5 font-medium"></p>
+                        </div>
+
+                        <!-- טלפון / וואטסאפ -->
+                        <div>
+                            <label for="phone" class="block text-sm font-bold text-slate-800 mb-1.5">
+                                טלפון ליצירת קשר / ווטסאפ <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="tel" id="phone" name="phone" required dir="ltr"
+                                placeholder="050-0000000"
+                                class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 text-right focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 focus:bg-white transition">
+                            <p class="error-msg hidden text-xs text-rose-500 mt-1.5 font-medium"></p>
+                        </div>
+
+                        <!-- בחירת פורמט -->
+                        <div>
+                            <span class="block text-sm font-bold text-slate-800 mb-2">
+                                לאיזה פורמט תצטרכו את העיצוב? <span class="text-rose-500">*</span>
+                                <span class="block text-xs font-normal text-slate-500 mt-0.5">ניתן לבחור יותר מאפשרות אחת</span>
+                            </span>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <!-- פלייר לוואטסאפ -->
+                                <label class="cursor-pointer relative">
+                                    <input type="checkbox" name="format" value="פלייר לוואטסאפ" class="sr-only peer">
+                                    <div class="choice-card p-4 rounded-2xl border-2 border-slate-200 bg-white flex items-center justify-between gap-3 h-full">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shrink-0">
+                                                📱
+                                            </div>
+                                            <div>
+                                                <div class="font-bold text-slate-800 text-sm">פלייר לוואטסאפ</div>
+                                                <div class="text-xs text-slate-500">מותאם לשליחה דיגיטלית</div>
+                                            </div>
+                                        </div>
+                                        <div class="check-badge w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0 transition-all">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                        </div>
+                                    </div>
+                                </label>
+
+                                <!-- להדפסה -->
+                                <label class="cursor-pointer relative">
+                                    <input type="checkbox" id="formatPrint" name="format" value="להדפסה" class="sr-only peer">
+                                    <div class="choice-card p-4 rounded-2xl border-2 border-slate-200 bg-white flex items-center justify-between gap-3 h-full">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl shrink-0">
+                                                🖨️
+                                            </div>
+                                            <div>
+                                                <div class="font-bold text-slate-800 text-sm">להדפסה</div>
+                                                <div class="text-xs text-slate-500">קובץ איכותי לדפוס</div>
+                                            </div>
+                                        </div>
+                                        <div class="check-badge w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0 transition-all">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <!-- בחירת גודל הדפסה (נפתח באנימציה) -->
+                            <div id="printSizeBox" class="expandable bg-slate-50 border border-slate-200/80 rounded-2xl px-4 py-3">
+                                <span class="block text-xs font-bold text-slate-700 mb-2">באיזה גודל הדפסה מדובר? <span class="text-rose-500">*</span></span>
+                                <div class="flex gap-3">
+                                    <label class="cursor-pointer flex-1">
+                                        <input type="checkbox" name="printSize" value="A4" class="sr-only">
+                                        <div class="choice-card py-2.5 px-4 rounded-xl border-2 border-slate-200 bg-white text-center font-bold text-sm text-slate-700">
+                                            A4 (רגיל)
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer flex-1">
+                                        <input type="checkbox" name="printSize" value="A3" class="sr-only">
+                                        <div class="choice-card py-2.5 px-4 rounded-xl border-2 border-slate-200 bg-white text-center font-bold text-sm text-slate-700">
+                                            A3 (פוסטר גדול)
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                            <p id="formatError" class="error-msg hidden text-xs text-rose-500 mt-1.5 font-medium"></p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== חלק 2: הטקסט שיופיע על המודעה ==================== -->
+                <section class="step-panel" data-step="2">
+                    <div class="space-y-5">
+                        <!-- כותרת ראשית -->
+                        <div>
+                            <label for="eventTitle" class="block text-sm font-bold text-slate-800 mb-1.5">
+                                כותרת ראשית <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text" id="eventTitle" name="eventTitle" required
+                                placeholder='השם הקצר והקליט של האירוע (למשל: "סדר ט"ו בשבט").'
+                                class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 focus:bg-white transition">
+                            <p class="error-msg hidden text-xs text-rose-500 mt-1.5 font-medium"></p>
+                        </div>
+
+                        <!-- תת-כותרת / סלוגן -->
+                        <div>
+                            <label for="subTitle" class="block text-sm font-bold text-slate-800 mb-1.5">
+                                תת-כותרת / סלוגן קצר <span class="text-xs font-normal text-slate-400">(רשות)</span>
+                            </label>
+                            <input type="text" id="subTitle" name="subTitle"
+                                placeholder='למשל: "קהילתי מפנק!" או "ערב לנשות השכונה".'
+                                class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 focus:bg-white transition">
+                        </div>
+
+                        <!-- תוכן האירוע -->
+                        <div>
+                            <label for="eventContent" class="block text-sm font-bold text-slate-800 mb-1.5">
+                                תוכן האירוע / פירוט התוכנית <span class="text-rose-500">*</span>
+                            </label>
+                            <textarea id="eventContent" name="eventContent" rows="4" required
+                                placeholder="מה יהיה באירוע? אפשר לכתוב בנקודות (שירה בציבור, הרצאה, שם המרצה, לו&quot;ז קצר וכו')."
+                                class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 focus:bg-white transition resize-y"></textarea>
+                            <p class="error-msg hidden text-xs text-rose-500 mt-1.5 font-medium"></p>
+                        </div>
+
+                        <!-- שורת בונוס -->
+                        <div>
+                            <label for="bonusLine" class="block text-sm font-bold text-slate-800 mb-1.5">
+                                שורת בונוס / פרטים משלימים <span class="text-xs font-normal text-slate-400">(רשות)</span>
+                            </label>
+                            <input type="text" id="bonusLine" name="bonusLine"
+                                placeholder='למשל: "כיבוד קל ושתייה חמה עלינו", "מספר המקומות מוגבל", "מותנה בהרשמה מראש".'
+                                class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 focus:bg-white transition">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== חלק 3: מועד, מיקום והרשמה ==================== -->
+                <section class="step-panel" data-step="3">
+                    <div class="space-y-5">
+                        <!-- יום + תאריך לועזי + שעה -->
+                        <div>
+                            <label for="dateTime" class="block text-sm font-bold text-slate-800 mb-1.5">
+                                יום בשבוע + תאריך לועזי + שעת התחלה (וסיום אם רלוונטי) <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text" id="dateTime" name="dateTime" required
+                                placeholder="לדוגמה: שלישי | 19.01 | 20:00."
+                                class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 focus:bg-white transition">
+                            <p class="error-msg hidden text-xs text-rose-500 mt-1.5 font-medium"></p>
+                        </div>
+
+                        <!-- תאריך עברי -->
+                        <div>
+                            <label for="hebrewDate" class="block text-sm font-bold text-slate-800 mb-1.5">
+                                תאריך עברי <span class="text-xs font-normal text-slate-400">(רשות)</span>
+                            </label>
+                            <input type="text" id="hebrewDate" name="hebrewDate"
+                                placeholder='למלא רק אם רוצים שיופיע על המודעה (למשל: י"א שבט).'
+                                class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 focus:bg-white transition">
+                        </div>
+
+                        <!-- מיקום מלא -->
+                        <div>
+                            <label for="location" class="block text-sm font-bold text-slate-800 mb-1.5">
+                                מיקום מלא (שם המקום + כתובת) <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text" id="location" name="location" required
+                                placeholder="לדוגמה: מרכז קנגרו, דב יוסף 2 ירושלים."
+                                class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 focus:bg-white transition">
+                            <p class="error-msg hidden text-xs text-rose-500 mt-1.5 font-medium"></p>
+                        </div>
+
+                        <!-- מחיר -->
+                        <div>
+                            <label for="price" class="block text-sm font-bold text-slate-800 mb-1.5">
+                                מחיר / עלות כניסה <span class="text-xs font-normal text-slate-400">(רשות)</span>
+                            </label>
+                            <input type="text" id="price" name="price"
+                                placeholder='אם האירוע חינמי – כתבו "הכניסה חופשית". אם משאירים ריק – לא יופיע מחיר.'
+                                class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 focus:bg-white transition">
+                        </div>
+
+                        <!-- פרטי קשר / הרשמה -->
+                        <div>
+                            <label for="contactInfo" class="block text-sm font-bold text-slate-800 mb-1.5">
+                                פרטי קשר / הרשמה שיפורסמו על המודעה <span class="text-rose-500">*</span>
+                            </label>
+                            <textarea id="contactInfo" name="contactInfo" rows="3" required
+                                placeholder="שם איש קשר, טלפון, מייל או לינק להרשמה (אם יש)."
+                                class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 focus:bg-white transition resize-y"></textarea>
+                            <p class="error-msg hidden text-xs text-rose-500 mt-1.5 font-medium"></p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== חלק 4: לוגואים והשראה עיצובית ==================== -->
+                <section class="step-panel" data-step="4">
+                    <div class="space-y-6">
+                        
+                        <!-- בחירת לוגואים קבועים -->
+                        <div>
+                            <span class="block text-sm font-bold text-[#3A2824] mb-1">
+                                אילו לוגואים קבועים חובה להכניס למודעה? <span class="text-[#C58B73]">*</span>
+                            </span>
+                            <p class="text-xs text-[#7A6660] mb-3">סמנו את כל הלוגואים שצריכים להופיע</p>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                <!-- לוגו 1: מרכז שכונתי גוננים -->
+                                <label class="cursor-pointer relative">
+                                    <input type="checkbox" name="logos" value="מרכז שכונתי גוננים" class="sr-only">
+                                    <div class="choice-card p-3 rounded-2xl border-2 border-[#E2D8C7] bg-white flex flex-col items-center text-center h-full justify-between relative">
+                                        <div class="check-badge absolute top-2 left-2 w-5 h-5 rounded-full border-2 border-[#E2D8C7] flex items-center justify-center opacity-0 scale-75 transition-all">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                        </div>
+                                        <div class="w-full h-14 flex items-center justify-center mb-2 bg-[#FAF7F2] rounded-xl p-1.5 overflow-hidden">
+                                            <img src="logos/gonenim_center.png" alt="מרכז שכונתי גוננים" class="max-h-full max-w-full object-contain"
+                                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div class="hidden w-full h-full items-center justify-center text-[#7A6660] text-2xl">🏘️</div>
+                                        </div>
+                                        <span class="text-xs font-bold text-[#3A2824] leading-tight">מרכז שכונתי גוננים</span>
+                                    </div>
+                                </label>
+
+                                <!-- לוגו 2: החברה למתנ"סים -->
+                                <label class="cursor-pointer relative">
+                                    <input type="checkbox" name="logos" value='החברה למתנ"סים' class="sr-only">
+                                    <div class="choice-card p-3 rounded-2xl border-2 border-[#E2D8C7] bg-white flex flex-col items-center text-center h-full justify-between relative">
+                                        <div class="check-badge absolute top-2 left-2 w-5 h-5 rounded-full border-2 border-[#E2D8C7] flex items-center justify-center opacity-0 scale-75 transition-all">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                        </div>
+                                        <div class="w-full h-14 flex items-center justify-center mb-2 bg-[#FAF7F2] rounded-xl p-1.5 overflow-hidden">
+                                            <img src="logos/matnasim.png" alt='החברה למתנ"סים' class="max-h-full max-w-full object-contain"
+                                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div class="hidden w-full h-full items-center justify-center text-[#7A6660] text-2xl">🤝</div>
+                                        </div>
+                                        <span class="text-xs font-bold text-[#3A2824] leading-tight">החברה למתנ"סים</span>
+                                    </div>
+                                </label>
+
+                                <!-- לוגו 3: מרום -->
+                                <label class="cursor-pointer relative">
+                                    <input type="checkbox" name="logos" value="מרום" class="sr-only">
+                                    <div class="choice-card p-3 rounded-2xl border-2 border-[#E2D8C7] bg-white flex flex-col items-center text-center h-full justify-between relative">
+                                        <div class="check-badge absolute top-2 left-2 w-5 h-5 rounded-full border-2 border-[#E2D8C7] flex items-center justify-center opacity-0 scale-75 transition-all">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                        </div>
+                                        <div class="w-full h-14 flex items-center justify-center mb-2 bg-[#FAF7F2] rounded-xl p-1.5 overflow-hidden">
+                                            <img src="logos/marom.png" alt="מרום" class="max-h-full max-w-full object-contain"
+                                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div class="hidden w-full h-full items-center justify-center text-[#7A6660] text-2xl">🕊️</div>
+                                        </div>
+                                        <span class="text-xs font-bold text-[#3A2824] leading-tight">מרום</span>
+                                    </div>
+                                </label>
+
+                                <!-- לוגו 4: 60 (למתנ"ס/אירוע) -->
+                                <label class="cursor-pointer relative">
+                                    <input type="checkbox" name="logos" value="לוגו 60" class="sr-only">
+                                    <div class="choice-card p-3 rounded-2xl border-2 border-[#E2D8C7] bg-white flex flex-col items-center text-center h-full justify-between relative">
+                                        <div class="check-badge absolute top-2 left-2 w-5 h-5 rounded-full border-2 border-[#E2D8C7] flex items-center justify-center opacity-0 scale-75 transition-all">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                        </div>
+                                        <div class="w-full h-14 flex items-center justify-center mb-2 bg-[#FAF7F2] rounded-xl p-1.5 overflow-hidden">
+                                            <img src="logos/logo_60.png" alt="לוגו 60" class="max-h-full max-w-full object-contain"
+                                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div class="hidden w-full h-full items-center justify-center text-[#7A6660] text-xl font-bold">60</div>
+                                        </div>
+                                        <span class="text-xs font-bold text-[#3A2824] leading-tight">לוגו 60</span>
+                                    </div>
+                                </label>
+
+                                <!-- לוגו 5: בית הופמן -->
+                                <label class="cursor-pointer relative">
+                                    <input type="checkbox" name="logos" value="בית הופמן" class="sr-only">
+                                    <div class="choice-card p-3 rounded-2xl border-2 border-[#E2D8C7] bg-white flex flex-col items-center text-center h-full justify-between relative">
+                                        <div class="check-badge absolute top-2 left-2 w-5 h-5 rounded-full border-2 border-[#E2D8C7] flex items-center justify-center opacity-0 scale-75 transition-all">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                        </div>
+                                        <div class="w-full h-14 flex items-center justify-center mb-2 bg-[#FAF7F2] rounded-xl p-1.5 overflow-hidden">
+                                            <img src="logos/beit_hoffman.png" alt="בית הופמן" class="max-h-full max-w-full object-contain"
+                                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div class="hidden w-full h-full items-center justify-center text-[#7A6660] text-2xl">🏡</div>
+                                        </div>
+                                        <span class="text-xs font-bold text-[#3A2824] leading-tight">בית הופמן</span>
+                                    </div>
+                                </label>
+
+                                <!-- לוגו 6: הקרן לירושלים -->
+                                <label class="cursor-pointer relative">
+                                    <input type="checkbox" name="logos" value="הקרן לירושלים" class="sr-only">
+                                    <div class="choice-card p-3 rounded-2xl border-2 border-[#E2D8C7] bg-white flex flex-col items-center text-center h-full justify-between relative">
+                                        <div class="check-badge absolute top-2 left-2 w-5 h-5 rounded-full border-2 border-[#E2D8C7] flex items-center justify-center opacity-0 scale-75 transition-all">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                        </div>
+                                        <div class="w-full h-14 flex items-center justify-center mb-2 bg-[#FAF7F2] rounded-xl p-1.5 overflow-hidden">
+                                            <img src="logos/jerusalem_foundation.png" alt="הקרן לירושלים" class="max-h-full max-w-full object-contain"
+                                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div class="hidden w-full h-full items-center justify-center text-[#7A6660] text-2xl">🏛️</div>
+                                        </div>
+                                        <span class="text-xs font-bold text-[#3A2824] leading-tight">הקרן לירושלים</span>
+                                    </div>
+                                </label>
+
+                                <!-- לוגו 7: קונסרבטוריון גוננים -->
+                                <label class="cursor-pointer relative">
+                                    <input type="checkbox" name="logos" value="הקונסרבטוריון למוסיקה ולמחול גוננים" class="sr-only">
+                                    <div class="choice-card p-3 rounded-2xl border-2 border-[#E2D8C7] bg-white flex flex-col items-center text-center h-full justify-between relative">
+                                        <div class="check-badge absolute top-2 left-2 w-5 h-5 rounded-full border-2 border-[#E2D8C7] flex items-center justify-center opacity-0 scale-75 transition-all">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                        </div>
+                                        <div class="w-full h-14 flex items-center justify-center mb-2 bg-[#FAF7F2] rounded-xl p-1.5 overflow-hidden">
+                                            <img src="logos/conservatory.png" alt="קונסרבטוריון גוננים" class="max-h-full max-w-full object-contain"
+                                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div class="hidden w-full h-full items-center justify-center text-[#7A6660] text-2xl">🎵</div>
+                                        </div>
+                                        <span class="text-xs font-bold text-[#3A2824] leading-tight">קונסרבטוריון גוננים</span>
+                                    </div>
+                                </label>
+
+                                <!-- לוגו 8: רוח חרדי -->
+                                <label class="cursor-pointer relative">
+                                    <input type="checkbox" name="logos" value="רוח חרדי" class="sr-only">
+                                    <div class="choice-card p-3 rounded-2xl border-2 border-[#E2D8C7] bg-white flex flex-col items-center text-center h-full justify-between relative">
+                                        <div class="check-badge absolute top-2 left-2 w-5 h-5 rounded-full border-2 border-[#E2D8C7] flex items-center justify-center opacity-0 scale-75 transition-all">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                        </div>
+                                        <div class="w-full h-14 flex items-center justify-center mb-2 bg-[#FAF7F2] rounded-xl p-1.5 overflow-hidden">
+                                            <img src="logos/ruach_haredi.png" alt="רוח חרדי" class="max-h-full max-w-full object-contain"
+                                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div class="hidden w-full h-full items-center justify-center text-[#7A6660] text-2xl">📖</div>
+                                        </div>
+                                        <span class="text-xs font-bold text-[#3A2824] leading-tight">רוח חרדי</span>
+                                    </div>
+                                </label>
+
+                                <!-- לוגו 9: JLM SPARK -->
+                                <label class="cursor-pointer relative">
+                                    <input type="checkbox" name="logos" value="JLM SPARK" class="sr-only">
+                                    <div class="choice-card p-3 rounded-2xl border-2 border-[#E2D8C7] bg-white flex flex-col items-center text-center h-full justify-between relative">
+                                        <div class="check-badge absolute top-2 left-2 w-5 h-5 rounded-full border-2 border-[#E2D8C7] flex items-center justify-center opacity-0 scale-75 transition-all">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                        </div>
+                                        <div class="w-full h-14 flex items-center justify-center mb-2 bg-[#FAF7F2] rounded-xl p-1.5 overflow-hidden">
+                                            <img src="logos/jlm_spark.png" alt="JLM SPARK" class="max-h-full max-w-full object-contain"
+                                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div class="hidden w-full h-full items-center justify-center text-[#7A6660] text-2xl">🦁</div>
+                                        </div>
+                                        <span class="text-xs font-bold text-[#3A2824] leading-tight">JLM SPARK</span>
+                                    </div>
+                                </label>
+
+                                <!-- לוגו 10: מפעל הפיס -->
+                                <label class="cursor-pointer relative">
+                                    <input type="checkbox" name="logos" value="מפעל הפיס" class="sr-only">
+                                    <div class="choice-card p-3 rounded-2xl border-2 border-[#E2D8C7] bg-white flex flex-col items-center text-center h-full justify-between relative">
+                                        <div class="check-badge absolute top-2 left-2 w-5 h-5 rounded-full border-2 border-[#E2D8C7] flex items-center justify-center opacity-0 scale-75 transition-all">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                        </div>
+                                        <div class="w-full h-14 flex items-center justify-center mb-2 bg-[#FAF7F2] rounded-xl p-1.5 overflow-hidden">
+                                            <img src="logos/pais.png" alt="מפעל הפיס" class="max-h-full max-w-full object-contain"
+                                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div class="hidden w-full h-full items-center justify-center text-[#7A6660] text-2xl">🔵</div>
+                                        </div>
+                                        <span class="text-xs font-bold text-[#3A2824] leading-tight">מפעל הפיס</span>
+                                    </div>
+                                </label>
+
+                                <!-- לוגו 11: תרבות בשכונות -->
+                                <label class="cursor-pointer relative">
+                                    <input type="checkbox" name="logos" value="תרבות בשכונות" class="sr-only">
+                                    <div class="choice-card p-3 rounded-2xl border-2 border-[#E2D8C7] bg-white flex flex-col items-center text-center h-full justify-between relative">
+                                        <div class="check-badge absolute top-2 left-2 w-5 h-5 rounded-full border-2 border-[#E2D8C7] flex items-center justify-center opacity-0 scale-75 transition-all">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                        </div>
+                                        <div class="w-full h-14 flex items-center justify-center mb-2 bg-[#FAF7F2] rounded-xl p-1.5 overflow-hidden">
+                                            <img src="logos/tarbut_shchunot.png" alt="תרבות בשכונות" class="max-h-full max-w-full object-contain"
+                                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div class="hidden w-full h-full items-center justify-center text-[#7A6660] text-2xl">🎭</div>
+                                        </div>
+                                        <span class="text-xs font-bold text-[#3A2824] leading-tight">תרבות בשכונות</span>
+                                    </div>
+                                </label>
+
+                                <!-- לוגו 12: מרכז קנגרו -->
+                                <label class="cursor-pointer relative">
+                                    <input type="checkbox" name="logos" value="מרכז קנגרו" class="sr-only">
+                                    <div class="choice-card p-3 rounded-2xl border-2 border-[#E2D8C7] bg-white flex flex-col items-center text-center h-full justify-between relative">
+                                        <div class="check-badge absolute top-2 left-2 w-5 h-5 rounded-full border-2 border-[#E2D8C7] flex items-center justify-center opacity-0 scale-75 transition-all">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                        </div>
+                                        <div class="w-full h-14 flex items-center justify-center mb-2 bg-[#FAF7F2] rounded-xl p-1.5 overflow-hidden">
+                                            <img src="logos/kangaroo.png" alt="מרכז קנגרו" class="max-h-full max-w-full object-contain"
+                                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div class="hidden w-full h-full items-center justify-center text-[#7A6660] text-2xl">👨‍👩‍👧‍👦</div>
+                                        </div>
+                                        <span class="text-xs font-bold text-[#3A2824] leading-tight">מרכז קנגרו</span>
+                                    </div>
+                                </label>
+
+                                <!-- לוגו 13: מינהל תרבות, חברה וספורט -->
+                                <label class="cursor-pointer relative">
+                                    <input type="checkbox" name="logos" value="מינהל תרבות, חברה וספורט" class="sr-only">
+                                    <div class="choice-card p-3 rounded-2xl border-2 border-[#E2D8C7] bg-white flex flex-col items-center text-center h-full justify-between relative">
+                                        <div class="check-badge absolute top-2 left-2 w-5 h-5 rounded-full border-2 border-[#E2D8C7] flex items-center justify-center opacity-0 scale-75 transition-all">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                        </div>
+                                        <div class="w-full h-14 flex items-center justify-center mb-2 bg-[#FAF7F2] rounded-xl p-1.5 overflow-hidden">
+                                            <img src="logos/culture_sport.png" alt="מינהל תרבות, חברה וספורט" class="max-h-full max-w-full object-contain"
+                                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div class="hidden w-full h-full items-center justify-center text-[#7A6660] text-2xl">✨</div>
+                                        </div>
+                                        <span class="text-xs font-bold text-[#3A2824] leading-tight">מינהל תרבות, חברה וספורט</span>
+                                    </div>
+                                </label>
+
+                                <!-- לוגו 14: מרכז פאני קפלן -->
+                                <label class="cursor-pointer relative">
+                                    <input type="checkbox" name="logos" value="מרכז פאני קפלן" class="sr-only">
+                                    <div class="choice-card p-3 rounded-2xl border-2 border-[#E2D8C7] bg-white flex flex-col items-center text-center h-full justify-between relative">
+                                        <div class="check-badge absolute top-2 left-2 w-5 h-5 rounded-full border-2 border-[#E2D8C7] flex items-center justify-center opacity-0 scale-75 transition-all">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                        </div>
+                                        <div class="w-full h-14 flex items-center justify-center mb-2 bg-[#FAF7F2] rounded-xl p-1.5 overflow-hidden">
+                                            <img src="logos/fanny_kaplan.png" alt="מרכז פאני קפלן" class="max-h-full max-w-full object-contain"
+                                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div class="hidden w-full h-full items-center justify-center text-[#7A6660] text-2xl">🌟</div>
+                                        </div>
+                                        <span class="text-xs font-bold text-[#3A2824] leading-tight">מרכז פאני קפלן</span>
+                                    </div>
+                                </label>
+
+                                <!-- לוגו אחר -->
+                                <label class="cursor-pointer relative col-span-2 sm:col-span-1">
+                                    <input type="checkbox" id="logoOtherCheck" name="logos" value="אחר" class="sr-only">
+                                    <div class="choice-card p-3 rounded-2xl border-2 border-[#E2D8C7] bg-white flex flex-col items-center justify-center text-center gap-1 h-full relative min-h-[104px]">
+                                        <div class="check-badge absolute top-2 left-2 w-5 h-5 rounded-full border-2 border-[#E2D8C7] flex items-center justify-center opacity-0 scale-75 transition-all">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                        </div>
+                                        <span class="text-2xl">➕</span>
+                                        <div class="text-xs font-bold text-[#3A2824]">אחר</div>
+                                        <div class="text-[10px] text-[#7A6660]">לפרט כאן / להעלות למטה</div>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <!-- שדה טקסט שנפתח כשמסמנים "אחר" -->
+                            <div id="logoOtherBox" class="expandable">
+                                <input type="text" id="logoOtherText" name="logoOtherText"
+                                    placeholder="כתבו איזה לוגו נוסף צריך להכניס..."
+                                    class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 focus:bg-white transition">
+                            </div>
+                            <p id="logosError" class="error-msg hidden text-xs text-rose-500 mt-1.5 font-medium"></p>
+                        </div>
+
+                        <!-- העלאת קבצים עם דחיסה אוטומטית -->
+                        <div>
+                            <label class="block text-sm font-bold text-slate-800 mb-1">
+                                העלאת לוגואים נוספים / תמונות שחובה לשלב <span class="text-xs font-normal text-slate-400">(רשות)</span>
+                            </label>
+                            <p class="text-xs text-slate-500 mb-2.5">
+                                אם יש תמונת מרצה, לוגו של שותף חיצוני או פלייר ישן להשראה – עדיף להעלות בקובץ איכותי (PNG/PDF).
+                                תמונות כבדות יידחסו אוטומטית בשמירה על האיכות והשקיפות.
+                            </p>
+
+                            <div id="dropzone" class="dropzone border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center bg-slate-50/70 hover:bg-slate-50 hover:border-teal-400 transition cursor-pointer">
+                                <input type="file" id="fileInput" multiple accept="image/png,image/jpeg,image/webp,application/pdf" class="hidden">
+                                <div class="w-12 h-12 rounded-2xl bg-white shadow-sm border border-slate-100 flex items-center justify-center mx-auto mb-3 text-teal-600">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                                    </svg>
+                                </div>
+                                <p class="text-sm font-bold text-slate-700">לחצו לבחירת קבצים או גררו לכאן</p>
+                                <p class="text-xs text-slate-400 mt-1">תומך ב-PNG, JPG, WebP, PDF</p>
+                            </div>
+
+                            <!-- רשימת קבצים שהועלו ותצוגה מקדימה -->
+                            <div id="filePreviewList" class="mt-3 space-y-2.5"></div>
+                        </div>
+
+                        <!-- אווירה וסגנון -->
+                        <div>
+                            <label for="stylePref" class="block text-sm font-bold text-slate-800 mb-1.5">
+                                אווירה, סגנון או צבעים מועדפים <span class="text-xs font-normal text-slate-400">(רשות)</span>
+                            </label>
+                            <input type="text" id="stylePref" name="stylePref"
+                                placeholder='למשל: "חגיגי וצבעוני", "נקי ומינימליסטי", "גווני טבע".'
+                                class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 focus:bg-white transition">
+                        </div>
+
+                        <!-- הערות מיוחדות -->
+                        <div>
+                            <label for="notes" class="block text-sm font-bold text-[#3A2824] mb-1.5">
+                                הערות מיוחדות / דגשים נוספים <span class="text-xs font-normal text-[#8E7A74]">(רשות)</span>
+                            </label>
+                            <textarea id="notes" name="notes" rows="3"
+                                placeholder="כל דבר נוסף שחשוב שאדע לפני שאני מתחיל לעצב..."
+                                class="w-full px-4 py-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E2D8C7] text-[#3A2824] placeholder-[#9C8B84] focus:outline-none focus:ring-2 focus:ring-[#65715B]/25 focus:border-[#65715B] focus:bg-white transition resize-y"></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== מסך סיום והצלחה ==================== -->
+                <section id="successScreen" class="hidden text-center py-10 px-2">
+                    <div class="w-20 h-20 rounded-full bg-[#F6ECE7] border-4 border-[#C58B73]/30 text-[#661812] flex items-center justify-center mx-auto mb-5 text-4xl shadow-sm">
+                        🙌
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-[#661812] mb-3">הטופס נשלח בהצלחה!</h2>
+                    <p class="text-base text-[#5C4641] leading-relaxed max-w-md mx-auto mb-8">
+                        תודה! הפרטים התקבלו אצלי 🙌 אעבור עליהם ואחזור אליכם בהקדם עם אישור קבלה או שאלות השלמה.
+                    </p>
+                    <button type="button" onclick="window.location.reload()"
+                        class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#F5F1E8] hover:bg-[#EAE2D3] text-[#661812] font-bold text-sm transition">
+                        שליחת בקשה נוספת
+                    </button>
+                </section>
+
+                <!-- הודעת שגיאה כללית לשליחה -->
+                <div id="submitErrorBox" class="hidden mt-5 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium text-center"></div>
+
+                <!-- כפתורי ניווט תחתונים -->
+                <div id="navButtons" class="flex items-center justify-between gap-3 mt-8 pt-5 border-t border-[#EAE2D3]">
+                    <button type="button" id="prevBtn" class="hidden px-5 py-3.5 rounded-2xl bg-[#F5F1E8] hover:bg-[#EAE2D3] text-[#661812] font-bold text-sm transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+                        חזור
+                    </button>
+                    
+                    <button type="button" id="nextBtn" class="mr-auto px-7 py-3.5 rounded-2xl bg-[#65715B] hover:bg-[#535D4A] active:scale-[0.98] text-[#F5F1E8] font-bold text-sm shadow-lg shadow-[#65715B]/25 transition flex items-center gap-2">
+                        המשך לשלב הבא
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
+
+                    <button type="submit" id="submitBtn" class="hidden mr-auto px-8 py-3.5 rounded-2xl bg-[#65715B] hover:bg-[#535D4A] active:scale-[0.98] text-[#F5F1E8] font-bold text-sm shadow-lg shadow-[#65715B]/30 transition flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed">
+                        <span id="submitBtnText">שליחת ההזמנה</span>
+                        <span id="submitSpinner" class="spinner hidden"></span>
+                    </button>
+                </div>
+
+            </form>
+        </main>
+
+        <!-- פוטר קטן -->
+        <footer class="text-center mt-6 text-xs text-slate-400">
+            נבנה עבורכם בנוחות ובקלילות ✨
+        </footer>
+    </div>
+
+    <script>
+        /**
+         * כתובת ה-Google Apps Script Web App לקבלת הנתונים.
+         * לאחר שתיצרו את הסקריפט בגוגל ותפרסמו אותו כ-Web App,
+         * הדביקו כאן את הכתובת שתקבלו (בצורה https://script.google.com/macros/s/.../exec).
+         */
+        const SCRIPT_URL = '';
+
+        // הגדרות שלבים
+        const STEP_TITLES = {
+            1: 'חלק 1: שם ופורמט',
+            2: 'חלק 2: הטקסט שיופיע על המודעה',
+            3: 'חלק 3: מועד, מיקום והרשמה',
+            4: 'חלק 4: לוגואים והשראה עיצובית'
+        };
+        const TOTAL_STEPS = 4;
+        let currentStep = 1;
+
+        // מערך לשמירת הקבצים המוכנים לשליחה (לאחר דחיסה אם נדרש)
+        const uploadedFiles = [];
+
+        // אלמנטים מה-DOM
+        const form = document.getElementById('designForm');
+        const panels = document.querySelectorAll('.step-panel');
+        const progressBar = document.getElementById('progressBar');
+        const stepTitleDisplay = document.getElementById('stepTitleDisplay');
+        const stepCounter = document.getElementById('stepCounter');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const submitBtnText = document.getElementById('submitBtnText');
+        const submitSpinner = document.getElementById('submitSpinner');
+        const submitErrorBox = document.getElementById('submitErrorBox');
+        const progressHeader = document.getElementById('progressHeader');
+        const navButtons = document.getElementById('navButtons');
+        const successScreen = document.getElementById('successScreen');
+
+        // פתיחה/סגירה של שדות מותנים (גודל הדפסה, לוגו אחר)
+        const formatPrint = document.getElementById('formatPrint');
+        const printSizeBox = document.getElementById('printSizeBox');
+        formatPrint.addEventListener('change', () => {
+            printSizeBox.classList.toggle('open', formatPrint.checked);
+            if (!formatPrint.checked) {
+                document.querySelectorAll('input[name="printSize"]').forEach(cb => cb.checked = false);
+            }
+        });
+
+        const logoOtherCheck = document.getElementById('logoOtherCheck');
+        const logoOtherBox = document.getElementById('logoOtherBox');
+        logoOtherCheck.addEventListener('change', () => {
+            logoOtherBox.classList.toggle('open', logoOtherCheck.checked);
+            if (logoOtherCheck.checked) {
+                setTimeout(() => document.getElementById('logoOtherText').focus(), 150);
+            }
+        });
+
+        // עדכון תצוגת השלב הפעיל וסרגל ההתקדמות
+        function updateStepUI() {
+            panels.forEach(p => {
+                p.classList.toggle('active', Number(p.dataset.step) === currentStep);
+            });
+
+            const percent = (currentStep / TOTAL_STEPS) * 100;
+            progressBar.style.width = `${percent}%`;
+            stepTitleDisplay.textContent = STEP_TITLES[currentStep];
+            stepCounter.textContent = `שלב ${currentStep} מתוך ${TOTAL_STEPS}`;
+
+            // עדכון נקודות שלבים
+            document.querySelectorAll('.step-dot').forEach(dot => {
+                const s = Number(dot.dataset.step);
+                const circle = dot.querySelector('span:first-child');
+                if (s < currentStep) {
+                    dot.classList.remove('text-[#9A8A84]');
+                    dot.classList.add('text-[#661812]');
+                    circle.className = 'w-5 h-5 rounded-full bg-[#F6ECE7] text-[#C58B73] border border-[#C58B73]/40 flex items-center justify-center text-[10px] font-bold';
+                    circle.textContent = '✓';
+                } else if (s === currentStep) {
+                    dot.classList.remove('text-[#9A8A84]');
+                    dot.classList.add('text-[#661812]');
+                    circle.className = 'w-5 h-5 rounded-full bg-[#65715B] text-[#F5F1E8] flex items-center justify-center text-[10px] font-bold shadow-sm';
+                    circle.textContent = s;
+                } else {
+                    dot.classList.remove('text-[#661812]');
+                    dot.classList.add('text-[#9A8A84]');
+                    circle.className = 'w-5 h-5 rounded-full bg-[#E7DEC8] text-[#7A6660] flex items-center justify-center text-[10px] font-bold';
+                    circle.textContent = s;
+                }
+            });
+
+            prevBtn.classList.toggle('hidden', currentStep === 1);
+            nextBtn.classList.toggle('hidden', currentStep === TOTAL_STEPS);
+            submitBtn.classList.toggle('hidden', currentStep !== TOTAL_STEPS);
+            submitErrorBox.classList.add('hidden');
+
+            // גלילה עדינה לראש הכרטיסייה
+            document.querySelector('main').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // ניקוי שגיאות בהקלדה
+        form.addEventListener('input', (e) => {
+            if (e.target.classList.contains('input-error')) {
+                e.target.classList.remove('input-error');
+                const err = e.target.parentElement.querySelector('.error-msg');
+                if (err) err.classList.add('hidden');
+            }
+        });
+
+        // ולידציה לפי שלב
+        function validateStep(step) {
+            let isValid = true;
+            const panel = document.querySelector(`.step-panel[data-step="${step}"]`);
+
+            // בדיקת שדות טקסט / טלפון / טקסטאריה חובה
+            const requiredInputs = panel.querySelectorAll('input[required], textarea[required]');
+            requiredInputs.forEach(input => {
+                const errEl = input.parentElement.querySelector('.error-msg');
+                if (!input.value.trim()) {
+                    input.classList.add('input-error');
+                    if (errEl) {
+                        errEl.textContent = 'שדה זה הוא חובה, בבקשה למלא לפני שממשיכים.';
+                        errEl.classList.remove('hidden');
+                    }
+                    isValid = false;
+                } else {
+                    input.classList.remove('input-error');
+                    if (errEl) errEl.classList.add('hidden');
+                }
+            });
+
+            // בדיקה מיוחדת לשלב 1: פורמט
+            if (step === 1) {
+                const formatError = document.getElementById('formatError');
+                const selectedFormats = document.querySelectorAll('input[name="format"]:checked');
+                if (selectedFormats.length === 0) {
+                    formatError.textContent = 'יש לבחור לפחות פורמט אחד (וואטסאפ או הדפסה).';
+                    formatError.classList.remove('hidden');
+                    isValid = false;
+                } else if (formatPrint.checked && document.querySelectorAll('input[name="printSize"]:checked').length === 0) {
+                    formatError.textContent = 'סימנתם "להדפסה" – בבקשה בחרו גודל (A4 או A3).';
+                    formatError.classList.remove('hidden');
+                    isValid = false;
+                } else {
+                    formatError.classList.add('hidden');
+                }
+            }
+
+            // בדיקה מיוחדת לשלב 4: לוגואים
+            if (step === 4) {
+                const logosError = document.getElementById('logosError');
+                const selectedLogos = document.querySelectorAll('input[name="logos"]:checked');
+                if (selectedLogos.length === 0) {
+                    logosError.textContent = 'יש לבחור לפחות לוגו קבוע אחד (או לסמן "אחר").';
+                    logosError.classList.remove('hidden');
+                    isValid = false;
+                } else {
+                    logosError.classList.add('hidden');
+                }
+            }
+
+            return isValid;
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if (validateStep(currentStep)) {
+                currentStep++;
+                updateStepUI();
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentStep > 1) {
+                currentStep--;
+                updateStepUI();
+            }
+        });
+
+        // ==================== העלאת קבצים ודחיסה אוטומטית בדפדפן ====================
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('fileInput');
+        const filePreviewList = document.getElementById('filePreviewList');
+
+        dropzone.addEventListener('click', () => fileInput.click());
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.classList.add('dragover');
+        });
+        dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+            fileInput.value = '';
+        });
+
+        function formatBytes(bytes) {
+            if (bytes < 1024) return bytes + 'B';
+            if (bytes < 1048576) return (bytes / 1024).toFixed(0) + 'KB';
+            return (bytes / 1048576).toFixed(1) + 'MB';
+        }
+
+        async function handleFiles(fileList) {
+            for (const file of Array.from(fileList)) {
+                const isImage = file.type.startsWith('image/');
+                const isPdf = file.type === 'application/pdf';
+
+                if (!isImage && !isPdf) {
+                    continue;
+                }
+
+                const originalSize = file.size;
+                let finalBase64 = '';
+                let finalMime = file.type;
+                let finalSize = originalSize;
+                let wasCompressed = false;
+                let previewUrl = '';
+
+                if (isPdf || originalSize <= 1024 * 1024) {
+                    // PDF או תמונה קלה (מתחת ל-1MB) – לא דוחסים
+                    finalBase64 = await readFileAsDataURL(file);
+                    previewUrl = isImage ? finalBase64 : '';
+                } else {
+                    // תמונה מעל 1MB – דחיסה חכמה ב-Canvas עם שמירה על שקיפות ב-PNG
+                    const compressed = await compressImage(file, 1600, 0.8);
+                    finalBase64 = compressed.dataUrl;
+                    finalMime = compressed.mime;
+                    finalSize = compressed.size;
+                    previewUrl = finalBase64;
+                    wasCompressed = finalSize < originalSize;
+                }
+
+                const fileObj = {
+                    id: Date.now() + Math.random().toString(36).slice(2),
+                    name: file.name,
+                    mimeType: finalMime,
+                    base64: finalBase64.split(',')[1],
+                    originalSize,
+                    finalSize,
+                    wasCompressed,
+                    isImage,
+                    previewUrl
+                };
+
+                uploadedFiles.push(fileObj);
+                renderFilePreview(fileObj);
+            }
+        }
+
+        function readFileAsDataURL(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function compressImage(file, maxDim, quality) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > maxDim || height > maxDim) {
+                            if (width > height) {
+                                height = Math.round((height * maxDim) / width);
+                                width = maxDim;
+                            } else {
+                                width = Math.round((width * maxDim) / height);
+                                height = maxDim;
+                            }
+                        }
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+
+                        // עבור PNG (לוגואים עם שקיפות) נייצא ל-WebP כדי לשמור על שקיפות ולדחוס מעולה
+                        const outputMime = file.type === 'image/png' ? 'image/webp' : 'image/jpeg';
+                        const dataUrl = canvas.toDataURL(outputMime, quality);
+
+                        // הערכת גודל הקובץ הדחוס מתוך ה-Base64
+                        const base64Length = dataUrl.length - dataUrl.indexOf(',') - 1;
+                        const estimatedSize = Math.round((base64Length * 3) / 4);
+
+                        resolve({ dataUrl, mime: outputMime, size: estimatedSize });
+                    };
+                    img.onerror = reject;
+                    img.src = event.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderFilePreview(fileObj) {
+            const item = document.createElement('div');
+            item.id = `file-${fileObj.id}`;
+            item.className = 'flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200';
+
+            const thumbHtml = fileObj.isImage
+                ? `<img src="${fileObj.previewUrl}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0 bg-white">`
+                : `<div class="w-12 h-12 rounded-xl bg-rose-50 border border-rose-100 text-rose-600 flex items-center justify-center font-bold text-xs shrink-0">PDF</div>`;
+
+            const compressionBadge = fileObj.wasCompressed
+                ? `<span class="inline-block text-[11px] font-medium text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full mt-0.5">התמונה הוקטנה אוטומטית מ-${formatBytes(fileObj.originalSize)} ל-${formatBytes(fileObj.finalSize)}</span>`
+                : `<span class="text-[11px] text-slate-400">${formatBytes(fileObj.finalSize)}</span>`;
+
+            item.innerHTML = `
+                <div class="flex items-center gap-3 min-w-0">
+                    ${thumbHtml}
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-800 truncate">${fileObj.name}</div>
+                        ${compressionBadge}
+                    </div>
+                </div>
+                <button type="button" onclick="removeFile('${fileObj.id}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition shrink-0" title="הסר קובץ">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                </button>
+            `;
+            filePreviewList.appendChild(item);
+        }
+
+        window.removeFile = function(id) {
+            const index = uploadedFiles.findIndex(f => f.id === id);
+            if (index > -1) uploadedFiles.splice(index, 1);
+            const el = document.getElementById(`file-${id}`);
+            if (el) el.remove();
+        };
+
+        // ==================== שליחת הטופס ====================
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!validateStep(currentStep)) return;
+
+            submitBtn.disabled = true;
+            submitBtnText.textContent = 'שולח...';
+            submitSpinner.classList.remove('hidden');
+            submitErrorBox.classList.add('hidden');
+
+            // איסוף כל הנתונים לאובייקט JSON מסודר
+            const selectedFormats = Array.from(document.querySelectorAll('input[name="format"]:checked')).map(cb => cb.value);
+            const selectedPrintSizes = Array.from(document.querySelectorAll('input[name="printSize"]:checked')).map(cb => cb.value);
+            const selectedLogos = Array.from(document.querySelectorAll('input[name="logos"]:checked')).map(cb => cb.value);
+
+            const payload = {
+                timestamp: new Date().toISOString(),
+                fullName: document.getElementById('fullName').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                formats: selectedFormats.join(', '),
+                printSizes: selectedPrintSizes.join(', '),
+                eventTitle: document.getElementById('eventTitle').value.trim(),
+                subTitle: document.getElementById('subTitle').value.trim(),
+                eventContent: document.getElementById('eventContent').value.trim(),
+                bonusLine: document.getElementById('bonusLine').value.trim(),
+                dateTime: document.getElementById('dateTime').value.trim(),
+                hebrewDate: document.getElementById('hebrewDate').value.trim(),
+                location: document.getElementById('location').value.trim(),
+                price: document.getElementById('price').value.trim(),
+                contactInfo: document.getElementById('contactInfo').value.trim(),
+                logos: selectedLogos.join(', '),
+                logoOtherText: document.getElementById('logoOtherText').value.trim(),
+                notes: document.getElementById('notes').value.trim(),
+                files: uploadedFiles.map(f => ({
+                    name: f.name,
+                    mimeType: f.mimeType,
+                    base64: f.base64
+                }))
+            };
+
+            try {
+                if (!SCRIPT_URL) {
+                    // מצב תצוגה מקדימה / לפני חיבור ה-URL
+                    console.log('נתוני הטופס שמוכנים לשליחה ל-Google Apps Script:', payload);
+                    await new Promise(resolve => setTimeout(resolve, 900));
+                } else {
+                    // שליחה אמיתית ל-Google Apps Script
+                    await fetch(SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+                }
+
+                // הצגת מסך סיום
+                panels.forEach(p => p.classList.remove('active'));
+                progressHeader.classList.add('hidden');
+                navButtons.classList.add('hidden');
+                successScreen.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            } catch (error) {
+                console.error('שגיאה בשליחת הטופס:', error);
+                submitErrorBox.textContent = 'אופס, הייתה תקלה בשליחה. בבקשה בדקו את החיבור לאינטרנט ונסו שוב.';
+                submitErrorBox.classList.remove('hidden');
+                submitBtn.disabled = false;
+                submitBtnText.textContent = 'שליחת ההזמנה';
+                submitSpinner.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
